@@ -5,4 +5,92 @@ export const products=[
 ["aloe","Aloe Vera","Small & Sunny",14,"A sunny windowsill companion.","photo-1501004318641-b39e6451bec6"],["succulent","Succulent Trio","Small & Sunny",20,"Three petite plants.","photo-1485955900006-10f4d324d411"],["cactus","Desert Cactus","Small & Sunny",13,"A sculptural little plant.","photo-1459411552884-841db9b3cc2a"],["peperomia","Peperomia","Small & Sunny",19,"Compact textured foliage.","photo-1509423350716-97f9360b4e09"],["string","String of Pearls","Small & Sunny",23,"Trailing bead-like leaves.","photo-1497250681960-ef046c08a56e"],["fittonia","Fittonia","Small & Sunny",17,"Tiny leaves with contrasting veins.","photo-1501004318641-b39e6451bec6"]
 ].map(([id,name,category,price,description,img])=>({id,name,category,price,description,image:`https://images.unsplash.com/${img}?w=800&q=85`}));
 const cats=["All Plants","Statement Plants","Easy Care","Small & Sunny"];
-export default function ProductList(){const dispatch=useDispatch(),cart=useSelector(selectCartItems),[cat,setCat]=useState(cats[0]),[q,setQ]=useState("");const list=products.filter(p=>(cat==="All Plants"||p.category===cat)&&p.name.toLowerCase().includes(q.toLowerCase()));return <section className="shop"><div className="heading"><div><small>FIND YOUR GREEN</small><h2>Plants for every space</h2></div><input placeholder="Search plants..." value={q} onChange={e=>setQ(e.target.value)}/></div><div className="filters">{cats.map(c=><button className={cat===c?"active":""} key={c} onClick={()=>setCat(c)}>{c}</button>)}</div><div className="grid">{list.map(p=><article className="card" key={p.id}><img src={p.image} alt={p.name}/><div className="cardBody"><small>{p.category}</small><h3>{p.name}<strong>${p.price}</strong></h3><p>{p.description}</p><button onClick={()=>dispatch(addToCart(p))}>{cart.some(i=>i.id===p.id)?"Add another":"Add to cart"}　＋</button></div></article>)}</div>{!list.length&&<p>No plants found.</p>}</section>}
+
+export default function ProductList() {
+  const dispatch = useDispatch();
+  const cart = useSelector(selectCartItems);
+  const [cat, setCat] = useState(cats[0]);
+  const [q, setQ] = useState("");
+
+  const list = products.filter(
+    (p) =>
+      (cat === "All Plants" || p.category === cat) &&
+      p.name.toLowerCase().includes(q.toLowerCase())
+  );
+
+  const categories = cat === "All Plants"
+    ? cats.slice(1)
+    : [cat];
+
+  return (
+    <section className="shop">
+      <div className="heading">
+        <div>
+          <small>FIND YOUR GREEN</small>
+          <h2>Plants for every space</h2>
+        </div>
+        <input
+          placeholder="Search plants..."
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+      </div>
+
+      <div className="filters">
+        {cats.map((c) => (
+          <button
+            className={cat === c ? "active" : ""}
+            key={c}
+            onClick={() => setCat(c)}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+
+      {categories.map((category) => {
+        const categoryProducts = list.filter(
+          (p) => p.category === category
+        );
+
+        if (!categoryProducts.length) return null;
+
+        return (
+          <div key={category}>
+            <h2 className="categoryHeading">{category}</h2>
+
+            <div className="grid">
+              {categoryProducts.map((p) => {
+                const inCart = cart.some((i) => i.id === p.id);
+
+                return (
+                  <article className="card" key={p.id}>
+                    <img src={p.image} alt={p.name} />
+
+                    <div className="cardBody">
+                      <small>{p.category}</small>
+                      <h3>
+                        {p.name}
+                        <strong>${p.price}</strong>
+                      </h3>
+                      <p>{p.description}</p>
+
+                      <button
+                        disabled={inCart}
+                        onClick={() => dispatch(addToCart(p))}
+                      >
+                        {inCart ? "Added to cart ✓" : "Add to cart ＋"}
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        );
+      })}
+
+      {!list.length && <p>No plants found.</p>}
+    </section>
+  );
+}

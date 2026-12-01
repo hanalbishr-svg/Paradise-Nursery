@@ -42,7 +42,7 @@ export default function App() {
         <>
           <section className="hero">
             <div>
-              <small>BRING NATURE CLOSER</small>
+<h2>Welcome to Paradise Nursery!</h2>
               <h1>
                 Make room
                 <br />
